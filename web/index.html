@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0d12" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="description" content="Yūgen is a self-hosted anime streaming site with profiles, search, seasons, playback, watch history, downloads and watch parties." />
+  <meta name="application-name" content="Yūgen" />
+  <meta name="robots" content="index, follow" />
+  <meta name="format-detection" content="telephone=no" />
+  <!-- Installing the site to a phone's home screen: standalone chrome, and a
+       title that does not get truncated to "Yūgen — anime, any…". -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Yūgen" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Yūgen — anime, anywhere</title>
+
+  <!-- The playback engine is 414 KB and only matters once an episode is
+       starting, so the client fetches this URL lazily (and warms it at idle). -->
+  <meta name="yugen-hls" content="/hls.min.js?v=__V_HLS__" />
+
+  <!-- Posters come straight from the catalogue CDNs; warming the connection
+       while the page parses takes the DNS and TLS cost off the first image. -->
+  <link rel="preconnect" href="https://media.kitsu.app" crossorigin />
+  <link rel="dns-prefetch" href="https://media.kitsu.app" />
+  <link rel="preconnect" href="https://cdn.myanimelist.net" crossorigin />
+  <link rel="dns-prefetch" href="https://cdn.myanimelist.net" />
+  <link rel="preconnect" href="https://s4.anilist.co" crossorigin />
+  <link rel="dns-prefetch" href="https://s4.anilist.co" />
+
+  <link rel="icon" type="image/x-icon" href="/favicon.ico?v=__V_ICO__" />
+  <link rel="apple-touch-icon" href="/favicon.ico?v=__V_ICO__" />
+  <!-- Social/embed preview: the brand banner -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Yūgen" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:title" content="Yūgen — anime, anywhere" />
+  <meta property="og:description" content="A self-hosted anime streaming site with profiles, search, seasons, playback, watch history, downloads and watch parties." />
+  <meta property="og:image" content="/yugen-banner.png" />
+  <meta property="og:image:alt" content="Yūgen — the banner, cyan on charcoal" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Yūgen — anime, anywhere" />
+  <meta name="twitter:description" content="A self-hosted anime streaming site with profiles, search, seasons, playback, watch history, downloads and watch parties." />
+  <meta name="twitter:image" content="/yugen-banner.png" />
+  <meta name="twitter:image:alt" content="Yūgen — the banner, cyan on charcoal" />
+  <!-- Two typefaces, both small, variable-weight and self-hosted: Quicksand
+       for the interface, Google Sans for the headings. Both latin files are
+       preloaded because both are above the fold on every page, so the first
+       paint never flashes a fallback. -->
+  <link rel="preload" href="/fonts/quicksand-latin.woff2?v=__V_FONT_QUICKSAND__" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/google-sans-latin.woff2?v=__V_FONT_GSANS__" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/style.css?v=__V_CSS__" />
+  <link rel="stylesheet" href="/anime-theme.css?v=__V_ANIME__" />
+  <!-- Loaded last on purpose: the phone pass owns the small-screen rules. -->
+  <link rel="stylesheet" href="/mobile.css?v=__V_MOBILE__" />
+  <!-- The first-run welcome/sign-up screen. -->
+  <link rel="stylesheet" href="/welcome.css?v=__V_WELCOME__" />
+</head>
+<body>
+  <!-- Fixed atmosphere: the icon's charcoal with its cyan set loose behind the
+       page. Purely decorative, so it is inert to pointers and to screen readers. -->
+  <div class="bg-fx" aria-hidden="true">
+    <span class="fx-glow fx-glow-a"></span>
+    <span class="fx-glow fx-glow-b"></span>
+    <span class="fx-glow fx-glow-c"></span>
+    <span class="fx-grid"></span>
+    <span class="fx-vignette"></span>
+  </div>
+
+  <a class="skip-link" href="#app">Skip to content</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#/" aria-label="Yūgen home">
+        <span class="brand-mark-wrap">
+          <img class="brand-mark" src="/favicon.ico?v=__V_ICO__" alt="" width="32" height="32" />
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Yūgen</span>
+          <span class="brand-tag">anime network</span>
+        </span>
+      </a>
+
+      <!-- Icons carry the recognition on a phone (the labels hide under 900px)
+           and the words stay for a screen reader and a wide window. The glyph
+           name is filled in from the one ICONS map in app.js at boot — the SVG
+           is never duplicated into this file. -->
+      <nav class="mainnav" id="tabs" aria-label="Primary">
+        <a href="#/" data-tab="home" title="Home" aria-label="Home"><span class="nav-ic" data-icon="tv"></span><span class="nav-label">Home</span></a>
+        <a href="#/discover" data-tab="discover" title="Browse" aria-label="Browse"><span class="nav-ic" data-icon="grid"></span><span class="nav-label">Browse</span></a>
+        <a href="#/movies" data-tab="movies" title="Movies" aria-label="Movies"><span class="nav-ic" data-icon="film"></span><span class="nav-label">Movies</span></a>
+        <a href="#/music" data-tab="music" title="Music" aria-label="Music"><span class="nav-ic" data-icon="music"></span><span class="nav-label">Music</span></a>
+        <a href="#/favorites" data-tab="favorites" title="My list" aria-label="My list"><span class="nav-ic" data-icon="heart"></span><span class="nav-label">My list</span></a>
+        <a href="#/history" data-tab="history" title="History" aria-label="History"><span class="nav-ic" data-icon="clock"></span><span class="nav-label">History</span></a>
+      </nav>
+
+      <div class="search-wrap">
+        <!-- A real form: mobile keyboards' Go/Search button and browsers that
+             treat Enter as form submission depend on it. Pure keydown handling
+             silently dropped submissions on some keyboards/compositions. -->
+        <form id="searchForm" role="search" action="#/search" autocomplete="off">
+          <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+          <input id="searchInput" class="search" type="search" placeholder="Search anime…" autocomplete="off" spellcheck="false" aria-label="Search anime" enterkeyhint="search" />
+          <kbd class="search-key" aria-hidden="true">/</kbd>
+          <div id="suggest" class="suggest hidden" role="listbox"></div>
+        </form>
+      </div>
+
+      <!-- The audio choice used to sit here as a Sub/Dub switch, which meant it
+           followed the viewer onto Home, Browse and Music where there is nothing
+           playing to switch. It now lives where it belongs — on the title page
+           and in the player — and this column is kept for the account chip. -->
+      <div class="topbar-tools" id="topbarTools"></div>
+    </div>
+  </header>
+
+  <div id="partyBar" class="party-bar hidden" aria-live="polite"></div>
+  <main id="app" aria-live="polite"></main>
+
+  <footer class="foot">
+    <div class="foot-inner">
+      <div class="foot-head">
+        <span class="foot-brand">
+          <img src="/favicon.ico?v=__V_ICO__" alt="" width="20" height="20" />
+          <span>Yūgen</span>
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <!-- The recent features' client faces, loaded before app.js so its router
+       can name them. insights.js fills in the stats/calendar views; downloads.js
+       owns the queue + shelf transport; subtitles.js owns the caption look. -->
+  <script src="/insights.js?v=__V_INSIGHTS__"></script>
+  <script src="/downloads.js?v=__V_DOWNLOADS__"></script>
+  <script src="/subtitles.js?v=__V_SUBS__"></script>
+  <script src="/app.js?v=__V_JS__"></script>
+</body>
+</html>

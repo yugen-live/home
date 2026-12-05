@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: yugen-web
+    runtime: node
+    plan: starter
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: YUGEN_HOST
+        value: 0.0.0.0
+      - key: YUGEN_DATA_FILE
+        value: /var/data/data.json
+      - key: YUGEN_OFFLINE_DIR
+        value: /var/data/offline
+      - key: YUGEN_TRUST_PROXY
+        value: "1"
+      # Set this in the Render dashboard after the first deploy.
+      - key: YUGEN_ALLOWED_HOSTS
+        sync: false
+    disk:
+      name: yugen-web-data
+      mountPath: /var/data
+      sizeGB: 5

@@ -1,0 +1,329 @@
+/* ==========================================================================
+   mobile.css — the phone pass.
+
+   Loaded last, so it owns the small-screen rules without fights in the two
+   layers above. Three things live here:
+
+     1. the episode picker (a native <select>, because that is the one control
+        every phone renders as a full-height wheel instead of a small target)
+     2. the tap-to-play and tap-for-sound affordances the player needs when a
+        browser refuses to autoplay with sound
+     3. the layout fold for phones — full-bleed player, two-up controls, single
+        column rows, and inputs at 16px so iOS never zooms the page on focus
+   ========================================================================== */
+
+/* ------------------------------------------------------------- ep picker */
+
+/* The in-player picker: a pill whose only visible control is the select, so the
+   eyebrow label reads as a caption rather than a second box. Matches the title
+   page's strip (style.css .ep-bar) in height, radius and fill. */
+.ep-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 8px 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(6, 8, 11, 0.55);
+  transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease);
+}
+.ep-picker:hover,
+.ep-picker:focus-within {
+  border-color: var(--c-1);
+  box-shadow: 0 0 0 3px var(--c-wash-2, rgba(46, 167, 224, 0.16));
+}
+.ep-picker-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* The tile grid can fold away; `hidden` has to win over `display: grid`. */
+.ep-grid[hidden] { display: none; }
+.ep-toggle { white-space: nowrap; }
+
+/* ---------------------------------------------------- player affordances */
+
+.tap-play {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 0;
+  background: rgba(6, 8, 11, 0.72);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+}
+.tap-play.hidden { display: none; }
+.tap-play-icon {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  padding-left: 4px;
+  border-radius: 50%;
+  font-size: 22px;
+  color: var(--c-ink);
+  background: linear-gradient(135deg, var(--c-1), var(--c-3));
+  box-shadow: 0 12px 34px rgba(46, 167, 224, 0.4);
+}
+.tap-play:hover .tap-play-icon { transform: scale(1.05); }
+.tap-play-icon { transition: transform 0.2s var(--ease); }
+
+.tap-sound {
+  position: absolute;
+  left: 12px;
+  bottom: 74px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 15px;
+  border: 1px solid var(--line-lit, rgba(94, 200, 247, 0.4));
+  border-radius: 999px;
+  background: rgba(8, 11, 15, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 640;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+}
+.tap-sound.hidden { display: none; }
+.tap-sound:hover { border-color: var(--c-1); color: var(--c-2); }
+
+/* The native control bar is the one place a phone user actually looks, so the
+   poster frame keeps its own proportions instead of being stretched by it. */
+.video-frame video { object-fit: contain; background: #000; }
+
+/* ------------------------------------------------------------- the phone */
+
+@media (max-width: 720px) {
+  /* Inputs at 16px: iOS Safari zooms the whole page when a smaller focused
+     field is tapped, which reads as the layout breaking. */
+  .search,
+  .ep-search,
+  .ep-select {
+    font-size: 16px;
+  }
+
+  .topbar-inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "brand tools"
+      "search search"
+      "nav nav";
+    gap: 9px 10px;
+    padding: 10px 14px;
+  }
+  .mainnav {
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .mainnav::-webkit-scrollbar { display: none; }
+  /* The labels are hidden at this width (style.css, max-width 900px), so the
+     row is glyphs only and each pill gives the icon a little more room. */
+  .mainnav a {
+    padding: 10px 15px;
+    font-size: 13.5px;
+  }
+  .search { padding: 13px 45px 13px 40px; }
+
+  #app { padding: 20px 16px 76px; }
+
+  /* Keep the featured cover visible on small screens. The desktop breakpoint
+     hides the side poster before the phone rules load; reclaim a narrow art
+     column so mobile still has the same shortcut/detail cue as desktop. */
+  .featured {
+    grid-template-columns: minmax(0, 1fr) 84px;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 14px;
+  }
+  .featured-body { grid-column: 1; grid-row: 1; min-width: 0; }
+  .featured-poster { display: block; grid-column: 2; grid-row: 1; width: 84px; justify-self: end; }
+
+  /* Player: edge to edge, with the frame's own proportions given a definite
+     height so iOS cannot collapse it to zero. */
+  .player-shell { max-width: none; }
+  .video-frame {
+    position: relative;
+    margin: 0 -16px;
+    border-left: 0;
+    border-right: 0;
+    border-radius: 0;
+  }
+  .video-frame video,
+  .embed-frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .player-top {
+    gap: 8px 10px;
+    margin-bottom: 12px;
+  }
+  .player-top h1 { flex: 1 1 auto; font-size: 17px; }
+  .player-top .ep-label { flex: 1 1 100%; order: 5; }
+  .player-top .ep-picker { flex: 1 1 100%; justify-content: space-between; }
+  /* `min-width: 0` is what lets a native select shrink below its longest
+     option inside a flex row; without it a 60-episode list pushes the picker
+     wider than the screen. */
+  .ep-select { flex: 1 1 auto; min-width: 0; max-width: none; width: 100%; }
+
+  /* Controls become two comfortable columns instead of a wrapping row of
+     thumb-sized pills. */
+  .player-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    margin-top: 14px;
+  }
+  .player-bar .btn {
+    justify-content: center;
+    min-height: 46px;
+    width: 100%;
+  }
+  .player-bar .grow { display: none; }
+  .player-bar label.btn { min-height: 46px; }
+
+  /* The playback list is wider than a phone: its longest label is set not to
+     wrap, and the list is right-anchored to a button that already sits near
+     the right edge, so the extra width used to run off the left of the screen.
+     Cap it to the screen and let those labels wrap instead. */
+  #playMenu { max-width: calc(100vw - 28px); }
+  #playMenu .menu-row { white-space: normal; }
+
+  .tap-sound { bottom: 12px; left: 12px; min-height: 46px; }
+
+  /* Keep the visual episode switcher as well as the native picker. It becomes
+     a touch-scrolling thumbnail strip instead of taking desktop-sized space. */
+  .ep-rail { margin-top: 14px; }
+  .ep-rail-row {
+    grid-auto-columns: 118px;
+    padding-bottom: 12px;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+  }
+  .ep-thumb { min-height: 44px; scroll-snap-align: start; }
+
+  .ep-tools { gap: 9px; }
+  /* The title page's strip folds into two stacked full-width rows: the find
+     field, then the tiles toggle. Each keeps a 46px target and the bar keeps
+     one border around the whole thing, so it still reads as one control. */
+  .ep-bar { flex-direction: column; align-items: stretch; }
+  /* In a column the row's `flex-basis` would become a *height*, so every item
+     declares `flex: 0 0 auto` and lets its own padding size it. */
+  .ep-find { flex: 0 0 auto; min-height: 46px; }
+  .ep-toggle { margin-left: 0; border-left: 0; border-top: 1px solid var(--line); justify-content: center; min-height: 46px; }
+  .ep-picker { width: 100%; justify-content: space-between; overflow: hidden; }
+  .ep-grid { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
+  .range-chips {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+  }
+  .range-chips::-webkit-scrollbar { display: none; }
+  .range-chips .chip { flex: none; }
+
+  .page-head { gap: 12px; margin-bottom: 18px; }
+  .sec-head { margin: 26px 0 12px; align-items: center; }
+
+  /* The section head is one line everywhere else: icon, title, and the
+     subtitle beside them. A narrow screen cannot hold both halves — "AI picks
+     for you" wraps while "picked from your watch history and saved titles"
+     wraps into a narrow column beside it, and the head turns into two columns
+     of fragments (measured at a 58px head whose subtitle alone needed 42px).
+     A two-row grid puts the subtitle where a subtitle belongs: under the title
+     text, indented to the title rather than to the icon, which needs no
+     hard-coded offset because column 2 begins where the title begins. */
+  .sec-title {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-content: start;
+    align-items: center;
+    column-gap: 10px;
+    row-gap: 3px;
+  }
+  .sec-title > svg { grid-area: 1 / 1; }
+  .sec-name { grid-area: 1 / 2; }
+  .sec-sub { grid-area: 2 / 2; }
+
+  /* "See all →" measured 54x21 — the smallest target on the page, on the one
+     link every single shelf ends with. The head is already tall enough to hold
+     44px of it without moving anything else. */
+  .sec-more { min-height: 44px; padding: 0 8px; margin-right: -8px; }
+
+  /* Genre chips measured 35px tall — a wall of eighteen of them on Browse, all
+     under a thumb. Only the interactive chips grow: `.chip.plain` is a label
+     (a title's genres), and a row of 44px pills made of words you cannot press
+     would be pretending to be buttons. */
+  button.chip,
+  a.chip { min-height: 44px; }
+
+  /* Two more controls measured under 40px on a title page: the segmented audio
+     switch (the one that decides the language of everything you watch) and the
+     new Read more. Note that `.ep-find` is a <label>, so its 26px-tall inner
+     input is not the target — the 44px label around it is, and clicking a
+     label focuses its field. */
+  .seg button,
+  .synopsis-toggle { min-height: 44px; }
+  .synopsis-toggle { padding: 0 18px; }
+
+  /* The ✕ on a removable card is the only way to get a title off My list, and
+     it measured 30px — under a thumb and with no hover to reveal it. It grows
+     to a real target and stays fully opaque. */
+  .card-del { width: 44px; height: 44px; opacity: 1; }
+  /* The wordmark is the way home and measured 32px tall. Padding with an equal
+     negative margin grows the hit area without moving a single pixel. */
+  .brand { padding: 6px 0; margin: -6px 0; }
+
+  /* A party code pill and the "make leader" buttons inside the panel are the
+     only controls a party is driven from on a phone, so both get real thumbs. */
+  .party-code { min-height: 44px; padding: 0 16px; }
+  .party-members li { flex-wrap: wrap; row-gap: 6px; }
+  .party-members button { min-height: 40px; }
+
+  .row, .sk-row { grid-auto-columns: 142px; gap: 13px; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
+  .browse-tools { grid-template-columns: minmax(0, 1fr) auto; }
+  /* The browse toolbar folds to two rows: the genre and the sort share the
+     first, the filter takes the full width under it, and the count reads as a
+     quiet line of its own. */
+  .browse-bar { gap: 8px; }
+  .browse-genre-control { flex: 1 1 auto; }
+  .browse-genre-control select { max-width: none; flex: 1 1 auto; }
+  .browse-filter { flex: 1 1 100%; order: 3; }
+  .browse-sort { gap: 5px; padding: 0 8px; }
+  .browse-sort > span { display: none; }
+  .browse-sort select { max-width: 105px; }
+  .browse-count { flex: 1 1 100%; order: 4; text-align: left; }
+  .foot-inner { padding: 20px 16px 28px; }
+}
+
+@media (max-width: 420px) {
+  .brand-name { letter-spacing: 0.04em; }
+  .browse-filter input { font-size: 16px; }
+  .player-bar { grid-template-columns: 1fr; }
+  .row, .sk-row { grid-auto-columns: 132px; }
+}

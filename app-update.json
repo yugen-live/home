@@ -1,0 +1,6 @@
+{
+  "_comment": "Yūgen update manifest. Bump 'version' after editing client code so every open browser offers a one-click reload. Set 'aniCliVersion' to the ani-cli release the bundled sources were built against (checked against GitHub every 30 minutes).",
+  "version": 2,
+  "note": "Yūgen is back with a Netflix-style first-run welcome and sign-up: choose a username, create your profile, and land on your own shelf. Every existing feature is here — Home, Browse, Movies, Music, search, seasons, sub/dub playback, resume and undo, history, My List, custom lists, stats, calendar, downloads, watch parties and accounts.",
+  "aniCliVersion": "4.11"
+}

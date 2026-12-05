@@ -1,0 +1,20 @@
+{
+  "name": "yugen-web",
+  "version": "1.0.0",
+  "description": "Yūgen — a self-hosted anime streaming website with search, seasons, playback, watch history, downloads and accounts.",
+  "private": true,
+  "type": "commonjs",
+  "main": "serve.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node serve.js",
+    "dev": "node serve.js",
+    "console": "node cli.js",
+    "test": "node test-phase1.js",
+    "test:phase2": "node test-phase2.js",
+    "test:e2e": "node test-e2e.js"
+  },
+  "license": "MIT"
+}
