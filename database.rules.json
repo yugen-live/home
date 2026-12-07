@@ -1,0 +1,59 @@
+{
+  "rules": {
+    "users": {
+      "$uid": {
+        ".read": "auth !== null && auth.uid === $uid",
+        ".write": "auth !== null && auth.uid === $uid"
+      }
+    },
+    "profiles": {
+      "$uid": {
+        ".read": "auth !== null",
+        ".write": "auth !== null && auth.uid === $uid"
+      }
+    },
+    "index": {
+      "$key": {
+        ".read": "auth !== null",
+        ".write": "auth !== null && newData.val() === auth.uid && (!data.exists() || data.val() === auth.uid)"
+      }
+    },
+    "presence": {
+      ".read": "auth !== null",
+      "$uid": {
+        ".write": "auth !== null && auth.uid === $uid"
+      }
+    },
+    "requests": {
+      "$to": {
+        ".read": "auth !== null && auth.uid === $to",
+        "$from": {
+          ".write": "auth !== null && (auth.uid === $from || auth.uid === $to)"
+        }
+      }
+    },
+    "friends": {
+      "$owner": {
+        ".read": "auth !== null && auth.uid === $owner",
+        "$friend": {
+          ".write": "auth !== null && (auth.uid === $owner || (auth.uid === $friend && root.child('requests').child($friend).child($owner).exists()))"
+        }
+      }
+    },
+    "chats": {
+      "$owner": {
+        ".read": "auth !== null && auth.uid === $owner",
+        "$friend": {
+          "messages": {
+            "$msg": {
+              ".write": "auth !== null && (auth.uid === $owner || auth.uid === $friend) && newData.child('from').val() === auth.uid && root.child('friends').child($owner).child($friend).exists()"
+            }
+          },
+          "seenAt": {
+            ".write": "auth !== null && auth.uid === $owner"
+          }
+        }
+      }
+    }
+  }
+}
